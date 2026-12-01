@@ -210,7 +210,7 @@ fn menu_chosen(hwnd voidptr, mut app App, id u32) {
 		menu_region { capture_region(hwnd, mut app) }
 		menu_editor { capture_to_editor(hwnd, mut app) }
 		menu_text { capture_text(hwnd, mut app) }
-		menu_settings { open_settings(hwnd) }
+		menu_settings { open_settings(hwnd, mut app) }
 		menu_exit { C.DestroyWindow(hwnd) }
 		else {}
 	}
@@ -332,6 +332,9 @@ fn keep_tray(hwnd voidptr, mut app App) {
 // mudou. Com erro — no arquivo, ou um atalho que outro programa já usa —, a configuração
 // anterior continua valendo inteira, e o balão diz o que corrigir.
 fn reload_config(hwnd voidptr, mut app App) {
+	if app.recording_hotkey {
+		return
+	}
 	path := config_path()
 	stamp := os.file_last_mod_unix(path)
 	if stamp == app.config_stamp {
@@ -441,6 +444,10 @@ mut:
 	tray_ok bool
 	// A faixa do texto copiado. Mora aqui, na pilha do main, para o coletor do V continuar enxergando o que a janela dela aponta.
 	text_popup TextPopup
+	// Janela de configurações enquanto estiver aberta, para evitar múltiplas instâncias e trazê-la à frente.
+	settings_hwnd voidptr
+	// Verdadeiro enquanto um gravador de atalho escuta o teclado: pausa a releitura automática para não re-registrar atalhos globais durante a gravação.
+	recording_hotkey bool
 }
 
 // freeze tira da tela a faixa do texto copiado, que sairia na imagem, e congela a área pedida da tela.

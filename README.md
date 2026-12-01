@@ -13,7 +13,7 @@ Não tem janela principal: o ícone na bandeja é toda a interface. Clique com o
 
 ## Configuração
 
-Tudo que é tecla ou escolha fica em `vshot.ini`, ao lado do executável. Ele nasce na primeira execução com os valores de fábrica e um comentário explicando cada opção, e o item **Configurações…** do menu da bandeja o abre no Bloco de Notas. Salve o arquivo e a aplicação o relê sozinha em até dois segundos: os atalhos novos passam a valer e o balão da bandeja confirma.
+Tudo que é tecla ou escolha fica em `vshot.ini`, ao lado do executável. Ele nasce na primeira execução com os valores de fábrica e um comentário explicando cada opção. O item **Configurações…** do menu da bandeja abre a janela nativa de configurações organizada em três abas (**Geral**, **Atalhos** e **Ferramentas**), criada sob demanda para não consumir memória em repouso: nela você escolhe a pasta das capturas pelo seletor nativo do Windows, configura o zoom pela roda, grava novos atalhos interativamente (com verificação de conflitos no Windows) e ainda mantém o botão **Editar vshot.ini…** para abrir o arquivo direto no Bloco de Notas. Salvando pela janela ou no arquivo, a aplicação aplica tudo na hora e o balão da bandeja confirma.
 
 | Opção | O que decide | De fábrica |
 |---|---|---|

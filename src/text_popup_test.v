@@ -1,10 +1,6 @@
 module main
 
-fn C.IsWindow(hwnd voidptr) bool
-
 fn C.GetForegroundWindow() voidptr
-
-fn C.SendMessageW(hwnd voidptr, message u32, wparam usize, lparam isize) isize
 
 // A faixa fica no centro da área de trabalho do monitor, encostada na borda de cima, também num segundo monitor à direita do primeiro; com a barra de tarefas no alto, ela encosta embaixo da barra, e não por cima dela.
 fn test_a_faixa_encosta_no_topo_central() {

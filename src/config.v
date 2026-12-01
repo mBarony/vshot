@@ -252,13 +252,73 @@ fn (mut c Config) set_hotkey(name string, key Hotkey) {
 // editor_hotkey lê um atalho do editor. A tabela de aceleradores do editor não guarda o Win, e sem Ctrl nem Alt o atalho engoliria uma tecla da digitação ou a de uma ferramenta.
 fn editor_hotkey(value string) !Hotkey {
 	key := parse_hotkey(value)!
+	validate_editor_hotkey(key)!
+	return key
+}
+
+// is_supported_key diz se o código virtual corresponde a uma tecla que a configuração aceita.
+fn is_supported_key(code u32) bool {
+	return key_name(code) != '?'
+}
+
+// is_reserved_tool_key diz se a tecla é reservada e não pode ser usada por ferramenta.
+// F10 e PrintScreen não chegam ao editor como tecla apertada, e 1 e 2 são da régua.
+fn is_reserved_tool_key(code u32) bool {
+	return code in [u32(0x79), 0x2c, 0x31, 0x32]
+}
+
+// validate_editor_hotkey confere as regras de um atalho de ação do editor.
+fn validate_editor_hotkey(key Hotkey) ! {
+	if !is_supported_key(key.key) {
+		return error('tecla desconhecida no atalho do editor')
+	}
 	if key.modifiers & mod_win != 0 {
 		return error('o Win não vale nos atalhos do editor')
 	}
 	if key.modifiers & (mod_control | mod_alt) == 0 {
 		return error('o atalho do editor precisa de Ctrl ou Alt')
 	}
-	return key
+}
+
+// validate_tool_key confere as regras da tecla de uma ferramenta.
+fn validate_tool_key(code u32) ! {
+	if !is_supported_key(code) {
+		return error('tecla desconhecida para ferramenta')
+	}
+	if is_reserved_tool_key(code) {
+		return error('a tecla ${key_name(code)} não serve para ferramenta')
+	}
+}
+
+// clone devolve uma cópia independente da configuração, com o vetor de ferramentas clonado.
+fn (c Config) clone() Config {
+	return Config{
+		...c
+		tools: c.tools.clone()
+	}
+}
+
+// validate confere todas as regras da configuração de uma vez, igual à leitura do arquivo.
+fn (c Config) validate() ! {
+	if c.folder.trim_space() == '' {
+		return error('a pasta não pode ficar vazia')
+	}
+	for key in [c.screen, c.region, c.editor, c.ocr] {
+		if !is_supported_key(key.key) {
+			return error('tecla desconhecida no atalho global')
+		}
+	}
+	for key in [c.copy, c.save, c.undo, c.redo] {
+		validate_editor_hotkey(key)!
+	}
+	if c.tools.len != toolbar_tools.len {
+		return error('faltam teclas de ferramentas na configuração')
+	}
+	for code in c.tools {
+		validate_tool_key(code)!
+	}
+	c.check_tools()!
+	c.check_hotkeys()!
 }
 
 // set_tool guarda a tecla de uma ferramenta, que é uma tecla sozinha, sem modificador.
@@ -268,10 +328,7 @@ fn (mut c Config) set_tool(name string, value string) ! {
 		return error('opção desconhecida "${name}"')
 	}
 	code := key_code(value) or { return error('tecla desconhecida "${value}"') }
-	// F10 e PrintScreen não chegam ao editor como tecla apertada, e 1 e 2 são da régua: a ferramenta ficaria sem tecla.
-	if code in [u32(0x79), 0x2c, 0x31, 0x32] {
-		return error('a tecla ${key_name(code)} não serve para ferramenta')
-	}
+	validate_tool_key(code)!
 	c.tools[index] = code
 }
 

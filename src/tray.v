@@ -104,11 +104,17 @@ fn tray_retip(hwnd voidptr, config Config) bool {
 	return C.Shell_NotifyIconW(nim_modify, &data)
 }
 
-// open_settings abre o arquivo de configuração no Bloco de Notas. Quando ele é salvo, a
+// open_config_file abre o arquivo de configuração no Bloco de Notas. Quando ele é salvo, a
 // aplicação o relê sozinha.
-fn open_settings(hwnd voidptr) {
+fn open_config_file(hwnd voidptr) {
 	C.ShellExecuteW(hwnd, 'open'.to_wide(), 'notepad.exe'.to_wide(), '"${config_path()}"'.to_wide(),
 		unsafe { nil }, sw_shownormal)
+}
+
+// open_folder_in_explorer abre a pasta informada no Explorador de Arquivos do Windows.
+fn open_folder_in_explorer(hwnd voidptr, dir string) {
+	C.ShellExecuteW(hwnd, 'open'.to_wide(), dir.to_wide(), unsafe { nil }, unsafe { nil },
+		sw_shownormal)
 }
 
 // tray_remove tira o ícone. Sem isto ele fica como um fantasma na barra até alguém

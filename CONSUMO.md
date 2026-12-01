@@ -51,6 +51,7 @@ Uma linha por funcionalidade entregue, para o custo aparecer enquanto ele cresce
 | Captura para o editor só do monitor do ponteiro, e editor aberto com a seleção | 853 KB | 9,1 MB | 1,8 MB | 19,2 MB | 35,0 MB |
 | Janela do editor redimensionável e maximizável | 856 KB | 9,1 MB | 1,9 MB | 19,2 MB | 35,1 MB |
 | Alinhamento também ao redimensionar e ao criar, com botão para ligar e desligar | 873 KB | 9,1 MB | 1,8 MB | 19,3 MB | 35,9 MB |
+| Janela gráfica de configurações nativa (Win32, 3 abas) | 931 KB | 8,6 MB | 2,4 MB | — | — |
 
 Memória privada, que é o que o processo mantém reservado: 1,9 MB recém-aberto e cerca de 19,5 MB depois de usar, nas quatro versões. GDI e USER voltam a 13 e 15 objetos depois que o editor fecha — 14 e 12 nas medições mais recentes, explicado abaixo —, e ficam ali: cinco aberturas e fechamentos seguidos do editor dão sempre o mesmo número, então nem as alças nem o GDI+ deixam pincel, caneta ou janela para trás.
 
@@ -59,6 +60,8 @@ A queda de 11,1 para 8,8 MB com o editor aberto não veio da seleção, e sim da
 Tirar quatro botões da barra e depois devolver a seleção deixou o disco onze quilobytes abaixo do pico anterior — o código da seleção, o do recorte e o ícone desenhado à mão. Em memória não mudou nada: o que pesa no editor são as superfícies de desenho, e elas dependem do tamanho da janela, não do número de ferramentas.
 
 O seletor de cores custou meio megabyte na RAM parada recém-aberta, que é o `comdlg32` sendo carregado com o processo. Ele não aparece nas outras colunas porque some na primeira devolução de área de trabalho.
+
+A janela de configurações nativa custou 58 KB em disco (incluindo o manifesto ComCtl32 v6 embutido e o seletor nativo de pastas `IFileOpenDialog`) e zero RAM na partida: `comctl32.dll` e `ole32.dll` só são carregadas sob demanda quando o usuário abre **Configurações…**, mantendo a aplicação parada recém-aberta em 8,6–9,0 MB com 7 objetos GDI e 5 USER — o mesmo baseline anterior. Com a janela aberta a memória vai a ~24,1 MB (63 GDI, 122 USER) e volta para 2,4 MB ao fechar (`trim_working_set`); quatro ciclos seguidos de abertura e fechamento estabilizam exatamente em 61 objetos GDI e 51 USER (os handles cacheados pelo tema visual do `comctl32`), sem vazamento. As colunas de editor aberto e pico não foram preenchidas nesta rodada porque a sessão automatizada não tinha desktop interativo para `BitBlt`.
 
 O alinhamento ao redimensionar e ao criar, com o botão e o ícone dele, entra numa linha que custa 17 KB em disco e 0,8 MB no pico contra a anterior, mas essa conta soma também as correções feitas entre as duas medições, que não ganharam linha própria. A coluna do editor aberto sai com os mesmos 35 objetos GDI de antes: o desenho novo não segura nada, porque a guia já criava e devolvia a caneta dela a cada quadro.
 
